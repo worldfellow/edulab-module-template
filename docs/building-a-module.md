@@ -58,7 +58,7 @@ hostel/
 
 Most modules need only `manifest.json`, `README.md`, `schema/` and a few hooks. Add `api/`, `jobs/`, `pages/` and `migrations/` only when the automatic parts aren't enough. `import/` is needed only for modules that replace an existing Edulab product.
 
-## 4. `manifest.json`
+## 4. Keycloak roles in `manifest.json`
 
 ```json
 {
