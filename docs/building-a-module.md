@@ -100,6 +100,17 @@ Most modules need only `manifest.json`, `README.md`, `schema/` and a few hooks. 
 | `pages` | Custom screens: `{ "<name>": { "title", "roles": [...] } }`, one `pages/<name>.html` each. See *Custom pages*. |
 | `publicRoutes` | Routes that work without login, e.g. a payment gateway callback `/payments/callback/:provider`. The handler must verify the caller's signature. Reviewed by hand. |
 
+### Roles and Keycloak
+
+You never create roles in Keycloak by hand. Every university site has its own Keycloak realm, and the core keeps it in step with your manifest:
+
+- **Install and upgrade create roles.** When your module is installed on a site, or upgraded, every role in `roles` that the realm doesn't have yet is created there. To add a role, add it to `roles` and release a new version.
+- **Roles are only ever added.** Renaming or removing a role in `roles` does not delete the old one from existing sites, and a changed description is not updated. Treat a role name as permanent: rename = new role plus a major version, and tell the leads which users need moving.
+- **`<module>:admin` is part of `site:admin`.** Any role ending in `:admin` is added to the site's `site:admin` role, so the university admin gets it automatically.
+- **Roles come from the login token.** The core reads the user's roles from the token (`realm_access.roles`) on every request; nothing is stored in `core.user`. Only roles with a `:` count, so Keycloak's own roles are ignored.
+- **Keycloak groups work.** Roles a user gets through a group are in the token like any other, so a university can bundle roles per staff type, e.g. a group *Store staff* = `inventory:store_keeper` + `hrms:employee`, and add people to the group. Groups belong to the university, not to your module: don't ship them.
+- **Testing roles on your dev site.** Ask your team lead (or Francis) for test users on your dev site's realm with the role mix you want to test, e.g. `test.storekeeper` = `inventory:store_keeper` + `hrms:employee`. A role can only be given once its module is installed on that site.
+
 ## 5. Schema files: one per entity
 
 `schema/allotment.json`:
