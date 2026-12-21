@@ -644,7 +644,23 @@ That is the whole submission. Within about 2 minutes the Edulab control plane se
 | **Rejected** | The reviewer wrote why (before promoting to prod). | Fix, bump to the next patch version and tag again. |
 | **Approved** | The version is frozen and listed in the marketplace. Universities can install it, and sites that have an older version can upgrade. | Nothing. |
 
-Until results show on your GitHub commit as a ✓ or ✗ (`edulab/marketplace`), your team lead or the reviewer shares the report with you.
+### Developer marketplace: see and install other modules
+
+On dev, open `https://admin.dev.digitalvarsity.org/dev/marketplace?module=<name>&key=<your developer key>`. It lists every approved module, and an **Install** button puts it on a dev site your team made, together with the modules it needs. Log out of the site and in again to see it. JSON: `POST /api/dev/sites/<code>/install?module=<name>` with `{"install":"fees"}`.
+
+### See the checks and prerequisites
+
+On dev, **every push to `main`** is checked within a few minutes, before you tag anything. Open:
+
+`https://admin.dev.digitalvarsity.org/dev/releases?module=<name>&key=<your developer key>`
+
+(or *Releases and checks* on your developer error link; JSON: `GET /api/dev/releases?module=<name>` with the header `x-error-key`). It shows **PASSED** or **FAILED** with the reason, for `main` and for every tag, and what the release changes compared with the last approved version:
+
+| Shown as | Meaning |
+|---|---|
+| **must fix** | The upgrade would break sites that have data: a new required column without a default, or a changed column type. The check fails. |
+| **to do / check** | Someone must act or check: a module to install first, a new role to give to users, a secret to fill in, a new `unique` rule. |
+| **automatic** | The install does it: new tables, columns, settings. |
 
 ### Tag rules
 
@@ -708,7 +724,7 @@ Running today:
 - [x] The module name matches the registered repo; the tag matches the manifest version and is newer than the last approved one.
 - [x] Nothing removed without a major version; every dependency is in the marketplace.
 - [x] Installs on an empty site, and installing a second time changes nothing.
-- [x] Upgrades from the last approved version.
+- [x] Upgrades from the last approved version (empty tables), and no schema change that breaks a site with data.
 - [x] No secrets in the code (secret scan).
 - [x] `README.md` exists; `CHANGELOG.md` has an entry for this version.
 
